@@ -1,0 +1,121 @@
+# this is the connector module
+# allows the python to talk to MYSQL database ( like logging, reading data etc.)
+import mysql.connector 
+from mysql.connector import Error
+
+
+
+
+def create_connection():
+  
+    
+    try:
+      connection = mysql.connector.connect(
+        host='localhost',     #your localhost
+        user='root',          #your root
+        password='password',  #your password
+        database='mydatabase' #your database
+        
+      )
+      if connection.is_connected():
+        db_info = connection.get_server_info()
+        print(f"Connected {db_info}")
+      return connection
+    except Error as e:
+      print(f"Error while connecting to mysql: {e}")
+      return None
+    
+def create_table(connection):
+    
+    try:
+      cursor = connection.cursor()
+      
+      #SQL query to create a table
+      
+      create_table_query = """
+      CREATE TABLE IF NOT EXISTS users (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        resume VARCHAR(10) NOT NULL,
+        experience VARCHAR(10) NOT NULL,
+        education VARCHAR(10) NOT NULL,
+        skill INT
+      )
+      """
+      
+      #  CREATE TABLE IF NOT EXISTS users create a table named users only if it doesnt
+      #already exist, prevents error if the the table is already there.
+      
+      cursor.execute(create_table_query)
+      connection.commit()
+      print("table users created successfully")
+      cursor.close()
+    except Error as e:
+      print(f"Error creating table: {e}")
+    
+def insert_data( resumes, experience, education, skills ):
+    """
+    Insert data into the users table
+    """
+    try:
+      cursor = connection.cursor()
+      
+      insert_query = "INSERT INTO users ( resumes, experience, education, skills ) VALUES(%s, %s, %s)"
+      user_data = ( resumes, experience, education, skills )
+      
+      cursor.execute(insert_query, user_data)
+      connection.commit()
+      print(f"Record Inserted Successfully for {name}")
+      cursor.close()
+    except Error as e:
+      print (f"Error inserting data: {e}")
+    
+def retrieve_data(connection):
+    """
+    Retrieve and display all data from the users table
+    """
+    try:
+      cursor = connection.cursor()
+      
+      select_query = "SELECT * FROM users"
+      cursor.execute(select_query)
+      
+      #Fetch all records
+      
+      records = cursor.fetchall() #get all the results and store them in a variable called records
+      
+      print("\n ---- Users Data ------")
+      for record in records: #loop through each row one by one
+          print(f"ID: {fullname[0]}, age: {record[1]}, address: {record[2]}, phone: {record[3]}, email: {record[4]} , job title: {record[5]}, professional summary: {record[6]}, experience: {record[7]}, education: {record[8]}, skills: {record[9]}")
+      cursor.close()
+    except Error as e:
+      print(f"Error retrieving data: {e}")
+    
+    
+  
+  #cursor it is like a pointer or pen that executes SQL Commands.
+  
+def close_connection(connection):
+    """
+    Close the database connection
+    """
+    if connection.is_connected():
+      connection.close()
+      print("\n MYSQL connection is closed")
+if ____ == "__main__": # means " only run this code if this file is run directly"
+    
+    #step 1: create a connection
+    conn = create_connection()
+    
+    if conn:
+      #step 2: create table
+      create_table(conn)
+      
+      #step 3: Insert sample data
+      insert_data(conn, "John Doe", "john@grc.com", 31)
+      
+      #step 4: Retrieve and display Data
+      retrieve_data(conn)
+      
+      #Step 5: CLose Connection
+      close_connection(conn)
+    
